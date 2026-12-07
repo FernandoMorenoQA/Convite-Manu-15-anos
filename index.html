@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Manuela — 15 Anos | Convite Especial</title>
+  <meta name="description" content="Você é nosso convidado especial • 29 de Janeiro de 2027 às 19:00h • Monsure Fest. Toque para abrir o convite!">
+
+  <!-- Prévia para WhatsApp / Redes Sociais
+       IMPORTANTE: se escolher outro nome de projeto na Cloudflare Pages,
+       atualize "manuela-15-anos.pages.dev" abaixo para o endereço exato. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://manuela-15-anos.pages.dev/">
+  <meta property="og:title" content="Manuela — 15 Anos | Convite Especial">
+  <meta property="og:description" content="29 de Janeiro de 2027 às 19:00h • Monsure Fest. Toque para abrir o convite!">
+  <meta property="og:image" content="https://manuela-15-anos.pages.dev/og-preview.jpg">
+  <meta property="og:image:secure_url" content="https://manuela-15-anos.pages.dev/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Convite de 15 anos da Manuela">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Manuela — 15 Anos | Convite Especial">
+  <meta name="twitter:description" content="29 de Janeiro de 2027 às 19:00h • Monsure Fest. Toque para abrir o convite!">
+  <meta name="twitter:image" content="https://manuela-15-anos.pages.dev/og-preview.jpg">
+
+  <link rel="icon" type="image/jpeg" href="capa.jpg">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #f6e2dc 0%, #ead0c7 65%, #dfc0b6 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Palco travado exatamente na proporção 9:16 (720x1280)
+       para manter a mesma formatação em iOS, Android, WhatsApp e Desktop */
+    .stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      background-color: #f4ded8;
+      box-shadow: 0 20px 60px rgba(84, 46, 40, 0.25);
+    }
+
+    @media (max-width: 520px) {
+      .stage {
+        box-shadow: none;
+      }
+    }
+
+    .media-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    #final-frame {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 3;
+    }
+
+    #final-frame.visible {
+      opacity: 1;
+    }
+
+    /* Sobreposição da foto nova dentro da moldura durante a apresentação do vídeo */
+    #quadro-novo {
+      position: absolute;
+      left: 30.8333%;
+      top: 20.7813%;
+      width: 41.9444%;
+      height: 33.5938%;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #quadro-novo.visible {
+      opacity: 1;
+    }
+
+    #manuela-texto {
+      position: absolute;
+      left: 36.9444%;
+      top: 50.3125%;
+      width: 31.1111%;
+      height: 3.9063%;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 3px rgba(90, 48, 36, 0.45));
+      transition: opacity 0.35s ease;
+    }
+
+    #manuela-texto.visible {
+      opacity: 1;
+    }
+
+    /* Tela inicial: envelope fechado ("Clique aqui" + selo XV) */
+    #start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.35s ease;
+    }
+
+    #start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seal-pulse {
+      position: absolute;
+      left: 50.92%;
+      top: 55.92%;
+      width: 19%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 244, 238, 0.9);
+      box-shadow: 0 0 22px rgba(212, 148, 134, 0.75);
+      animation: sealPulse 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.96);
+        opacity: 0.78;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 0.25;
+      }
+    }
+
+    /* Aviso discreto enquanto o vídeo inicia no 4G/5G */
+    #loading-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(255, 245, 242, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #6b3f37;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 16px rgba(70, 35, 30, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #loading-badge.visible {
+      opacity: 1;
+    }
+
+    /* Camada dos 3 botões interativos posicionados em % sobre os círculos do vídeo */
+    .hotspots {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hotspot-btn {
+      position: absolute;
+      width: 21.5%;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: block;
+      text-decoration: none;
+      pointer-events: none;
+      opacity: 0;
+      cursor: default;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, opacity 0.35s ease;
+    }
+
+    .hotspots.active .hotspot-btn {
+      pointer-events: auto;
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    .hotspots.ended .hotspot-btn::after {
+      content: "";
+      position: absolute;
+      inset: 2%;
+      border-radius: 50%;
+      border: 2px solid rgba(154, 92, 82, 0.42);
+      animation: btnRing 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hotspots.active .hotspot-btn:hover,
+    .hotspots.active .hotspot-btn:focus-visible {
+      transform: translate(-50%, -50%) scale(1.06);
+      background-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 18px rgba(154, 92, 82, 0.38);
+      outline: none;
+    }
+
+    .hotspots.active .hotspot-btn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+      background-color: rgba(255, 255, 255, 0.26);
+    }
+
+    @keyframes btnRing {
+      0%, 100% {
+        transform: scale(0.98);
+        opacity: 0.58;
+      }
+      50% {
+        transform: scale(1.07);
+        opacity: 0;
+      }
+    }
+
+    /* Coordenadas exatas medidas no quadro final (720x1280) */
+    #btn-confirmar {
+      left: 29.75%;
+      top: 77.45%;
+    }
+
+    #btn-presentes {
+      left: 51.08%;
+      top: 77.45%;
+    }
+
+    #btn-mapa {
+      left: 72.25%;
+      top: 77.36%;
+    }
+
+    /* Controles discretos no canto superior direito */
+    .top-controls {
+      position: absolute;
+      top: 2.2%;
+      right: 3.2%;
+      z-index: 7;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .top-controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 245, 242, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #6b3f37;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(70, 35, 30, 0.14);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 245, 242, 0.94);
+      transform: scale(1.03);
+    }
+
+    .pill-btn[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Convite de 15 anos da Manuela">
+    <!-- Vídeo apenas visual (mudo) para a música contínua tocar separada em loop -->
+    <video
+      id="invite-video"
+      class="media-layer"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      poster="capa.jpg"
+    >
+      <source src="convite.mp4" type="video/mp4">
+    </video>
+
+    <!-- Música de fundo contínua: continua tocando com crossfade após o fim da apresentação -->
+    <audio id="bg-music" src="musica.m4a" preload="auto"></audio>
+
+    <img
+      id="quadro-novo"
+      src="quadro-novo.png"
+      alt=""
+      aria-hidden="true"
+    >
+
+    <img
+      id="manuela-texto"
+      src="manuela-texto.png"
+      alt=""
+      aria-hidden="true"
+    >
+
+    <img
+      id="final-frame"
+      class="media-layer"
+      src="final.jpg"
+      alt=""
+      aria-hidden="true"
+    >
+
+    <button
+      id="start-overlay"
+      type="button"
+      aria-label="Clique aqui para abrir o convite de 15 anos da Manuela"
+    >
+      <img class="media-layer" src="capa.jpg" alt="Envelope do convite - Clique aqui">
+      <span class="seal-pulse" aria-hidden="true"></span>
+    </button>
+
+    <div id="loading-badge" role="status" aria-live="polite">Abrindo convite...</div>
+
+    <nav id="hotspots" class="hotspots" aria-label="Ações do convite">
+      <a
+        id="btn-confirmar"
+        class="hotspot-btn"
+        href="https://sites.wedy.com/manu-xv-anos-sfmt/confirmacao-de-presenca"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Confirmar Presença"
+        title="Confirmar Presença"
+      ></a>
+
+      <a
+        id="btn-presentes"
+        class="hotspot-btn"
+        href="https://sites.wedy.com/manu-xv-anos-sfmt/lista-de-presentes"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Sugestões de Presentes"
+        title="Sugestões de Presentes"
+      ></a>
+
+      <a
+        id="btn-mapa"
+        class="hotspot-btn"
+        href="https://sites.wedy.com/manu-xv-anos-sfmt/p/15-anos"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Endereço no Mapa"
+        title="Endereço no Mapa"
+      ></a>
+    </nav>
+
+    <div id="top-controls" class="top-controls">
+      <button id="btn-sound" class="pill-btn" type="button" aria-label="Alternar música">🔊 Música</button>
+      <button id="btn-skip" class="pill-btn" type="button">Pular ›</button>
+      <button id="btn-replay" class="pill-btn" type="button" hidden>↺ Ver novamente</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const video = document.getElementById("invite-video");
+      const bgMusic = document.getElementById("bg-music");
+      const startOverlay = document.getElementById("start-overlay");
+      const loadingBadge = document.getElementById("loading-badge");
+      const quadroNovo = document.getElementById("quadro-novo");
+      const manuelaTexto = document.getElementById("manuela-texto");
+      const finalFrame = document.getElementById("final-frame");
+      const hotspots = document.getElementById("hotspots");
+      const topControls = document.getElementById("top-controls");
+      const btnSound = document.getElementById("btn-sound");
+      const btnSkip = document.getElementById("btn-skip");
+      const btnReplay = document.getElementById("btn-replay");
+
+      const PORTRAIT_APPEAR_AT = 4.05;
+      const NAME_APPEAR_AT = 5.20;
+      const BUTTONS_APPEAR_AT = 6.85;
+      const PLAYBACK_SPEED = 0.72;
+      const CROSSFADE_SECONDS = 3;
+      let hasStarted = false;
+      let hasEnded = false;
+      let userMuted = false;
+
+      function createCrossfadeMusicPlayer(primaryAudio, crossfadeDuration, onMuteChange) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const canUseWebAudio = Boolean(
+          AudioCtx &&
+          typeof window.fetch === "function" &&
+          window.location.protocol !== "file:"
+        );
+
+        let mode = canUseWebAudio ? "webaudio" : "html";
+        let audioCtx = null;
+        let masterGain = null;
+        let decodedBuffer = null;
+        let bufferPromise = null;
+        let rawArrayBufferPromise = null;
+        let activeNodes = [];
+        let schedulerId = null;
+        let nextCrossfadeAt = 0;
+        let webAudioStarted = false;
+
+        let fallbackAltAudio = null;
+        let activeHtmlAudio = primaryAudio;
+        let standbyHtmlAudio = null;
+        let fallbackTimerId = null;
+        let isHtmlCrossfading = false;
+
+        let isStarted = false;
+        let isMuted = false;
+
+        function getAudioSrc() {
+          return primaryAudio.currentSrc || primaryAudio.getAttribute("src") || "musica.m4a";
+        }
+
+        function getEffectiveFade(duration) {
+          if (!Number.isFinite(duration) || duration <= 0) return 0;
+          return Math.min(crossfadeDuration, duration * 0.4);
+        }
+
+        function prefetchAudioBytes() {
+          if (!canUseWebAudio) return Promise.reject(new Error("Web Audio unavailable"));
+          if (!rawArrayBufferPromise) {
+            rawArrayBufferPromise = fetch(getAudioSrc())
+              .then(function (response) {
+                if (!response.ok) {
+                  throw new Error("HTTP " + response.status);
+                }
+                return response.arrayBuffer();
+              })
+              .catch(function (err) {
+                mode = "html";
+                throw err;
+              });
+          }
+          return rawArrayBufferPromise;
+        }
+
+        function ensureWebAudioContext() {
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended" && !document.hidden) {
+            return audioCtx.resume().catch(function () {});
+          }
+          return Promise.resolve();
+        }
+
+        function scheduleWebAudioSegment(startTime, withFadeIn) {
+          if (!audioCtx || !decodedBuffer || !masterGain) return;
+
+          const duration = decodedBuffer.duration;
+          const fade = getEffectiveFade(duration);
+          const source = audioCtx.createBufferSource();
+          const segmentGain = audioCtx.createGain();
+
+          source.buffer = decodedBuffer;
+          source.connect(segmentGain);
+          segmentGain.connect(masterGain);
+
+          if (withFadeIn && fade > 0) {
+            segmentGain.gain.setValueAtTime(0, startTime);
+            segmentGain.gain.linearRampToValueAtTime(Math.SQRT1_2, startTime + fade * 0.5);
+            segmentGain.gain.linearRampToValueAtTime(1, startTime + fade);
+          } else {
+            segmentGain.gain.setValueAtTime(1, startTime);
+          }
+
+          if (fade > 0 && duration > fade) {
+            const fadeOutStart = startTime + duration - fade;
+            segmentGain.gain.setValueAtTime(1, fadeOutStart);
+            segmentGain.gain.linearRampToValueAtTime(Math.SQRT1_2, fadeOutStart + fade * 0.5);
+            segmentGain.gain.linearRampToValueAtTime(0, fadeOutStart + fade);
+          }
+
+          const entry = { source: source, gain: segmentGain };
+          activeNodes.push(entry);
+
+          source.onended = function () {
+            try {
+              source.disconnect();
+              segmentGain.disconnect();
+            } catch (e) {}
+            const idx = activeNodes.indexOf(entry);
+            if (idx !== -1) {
+              activeNodes.splice(idx, 1);
+            }
+          };
+
+          source.start(startTime, 0);
+          source.stop(startTime + duration + 0.05);
+        }
+
+        function stopAllWebAudioNodes() {
+          if (schedulerId !== null) {
+            clearInterval(schedulerId);
+            schedulerId = null;
+          }
+          activeNodes.slice().forEach(function (entry) {
+            try {
+              entry.source.onended = null;
+              entry.source.stop();
+            } catch (e) {}
+            try {
+              entry.source.disconnect();
+              entry.gain.disconnect();
+            } catch (e) {}
+          });
+          activeNodes = [];
+          webAudioStarted = false;
+        }
+
+        function tickWebAudioScheduler() {
+          if (!webAudioStarted || !audioCtx || !decodedBuffer) return;
+          if (audioCtx.state !== "running") return;
+
+          const duration = decodedBuffer.duration;
+          const fade = getEffectiveFade(duration);
+          const step = Math.max(0.1, duration - fade);
+          const lookahead = Math.min(4, step * 0.5);
+
+          if (audioCtx.currentTime >= nextCrossfadeAt - lookahead) {
+            const startAt = Math.max(nextCrossfadeAt, audioCtx.currentTime + 0.02);
+            scheduleWebAudioSegment(startAt, true);
+            nextCrossfadeAt = startAt + step;
+          }
+        }
+
+        function startWebAudioLoop(restart) {
+          if (!audioCtx || !decodedBuffer) return;
+          if (restart) {
+            stopAllWebAudioNodes();
+          }
+          if (webAudioStarted) return;
+
+          const duration = decodedBuffer.duration;
+          const fade = getEffectiveFade(duration);
+          const step = Math.max(0.1, duration - fade);
+          const firstStart = audioCtx.currentTime + 0.02;
+
+          scheduleWebAudioSegment(firstStart, false);
+          nextCrossfadeAt = firstStart + step;
+          webAudioStarted = true;
+
+          schedulerId = setInterval(tickWebAudioScheduler, 200);
+          tickWebAudioScheduler();
+        }
+
+        function handleHtmlEnded(event) {
+          if (mode !== "html" || !isStarted || document.hidden) return;
+          if (event.currentTarget !== activeHtmlAudio) return;
+
+          const finished = activeHtmlAudio;
+          activeHtmlAudio = standbyHtmlAudio;
+          standbyHtmlAudio = finished;
+          isHtmlCrossfading = false;
+
+          try {
+            standbyHtmlAudio.pause();
+            standbyHtmlAudio.currentTime = 0;
+            standbyHtmlAudio.volume = 0;
+          } catch (e) {}
+
+          if (activeHtmlAudio) {
+            activeHtmlAudio.volume = 1;
+            activeHtmlAudio.muted = isMuted;
+            if (!isMuted && activeHtmlAudio.paused) {
+              activeHtmlAudio.play().catch(function () {});
+            }
+          }
+        }
+
+        function ensureHtmlInstances() {
+          if (!fallbackAltAudio) {
+            fallbackAltAudio = new Audio(getAudioSrc());
+            fallbackAltAudio.preload = "auto";
+            fallbackAltAudio.loop = false;
+            primaryAudio.addEventListener("ended", handleHtmlEnded);
+            fallbackAltAudio.addEventListener("ended", handleHtmlEnded);
+            standbyHtmlAudio = fallbackAltAudio;
+          }
+          primaryAudio.loop = false;
+          fallbackAltAudio.loop = false;
+        }
+
+        function stopHtmlFallbackLoop() {
+          if (fallbackTimerId !== null) {
+            clearInterval(fallbackTimerId);
+            fallbackTimerId = null;
+          }
+          isHtmlCrossfading = false;
+          [primaryAudio, fallbackAltAudio].forEach(function (el) {
+            if (!el) return;
+            try {
+              el.pause();
+              el.currentTime = 0;
+              el.volume = 1;
+            } catch (e) {}
+          });
+          activeHtmlAudio = primaryAudio;
+          standbyHtmlAudio = fallbackAltAudio;
+        }
+
+        function tickHtmlFallback() {
+          if (mode !== "html" || !isStarted || document.hidden) return;
+          if (!activeHtmlAudio || activeHtmlAudio.paused) return;
+
+          const duration = activeHtmlAudio.duration;
+          const fade = getEffectiveFade(duration);
+          if (!fade) return;
+
+          const timeLeft = duration - activeHtmlAudio.currentTime;
+
+          if (!isHtmlCrossfading && timeLeft <= fade && timeLeft > 0.02) {
+            isHtmlCrossfading = true;
+            try {
+              standbyHtmlAudio.currentTime = 0;
+            } catch (e) {}
+            standbyHtmlAudio.volume = 0;
+            standbyHtmlAudio.muted = isMuted;
+            standbyHtmlAudio.play().catch(function () {});
+          }
+
+          if (isHtmlCrossfading) {
+            const progress = Math.min(1, Math.max(0, 1 - timeLeft / fade));
+            activeHtmlAudio.volume = Math.cos(progress * Math.PI * 0.5);
+            standbyHtmlAudio.volume = Math.sin(progress * Math.PI * 0.5);
+
+            if (progress >= 1 || activeHtmlAudio.ended || activeHtmlAudio.paused) {
+              const finished = activeHtmlAudio;
+              activeHtmlAudio = standbyHtmlAudio;
+              standbyHtmlAudio = finished;
+              activeHtmlAudio.volume = 1;
+              isHtmlCrossfading = false;
+              try {
+                standbyHtmlAudio.pause();
+                standbyHtmlAudio.currentTime = 0;
+                standbyHtmlAudio.volume = 0;
+              } catch (e) {}
+            }
+          }
+        }
+
+        function startHtmlFallback(restart) {
+          ensureHtmlInstances();
+          if (restart) {
+            stopHtmlFallbackLoop();
+          }
+          activeHtmlAudio.muted = isMuted;
+          standbyHtmlAudio.muted = isMuted;
+          if (!isHtmlCrossfading) {
+            activeHtmlAudio.volume = 1;
+          }
+          if (!isMuted && activeHtmlAudio.paused) {
+            activeHtmlAudio.play().catch(function () {
+              isMuted = true;
+              activeHtmlAudio.muted = true;
+              standbyHtmlAudio.muted = true;
+              if (typeof onMuteChange === "function") onMuteChange(true);
+            });
+          }
+          if (fallbackTimerId === null) {
+            fallbackTimerId = setInterval(tickHtmlFallback, 50);
+          }
+        }
+
+        function start(restart) {
+          isStarted = true;
+          if (mode !== "webaudio") {
+            startHtmlFallback(restart);
+            return;
+          }
+
+          const resumePromise = ensureWebAudioContext();
+
+          if (!bufferPromise) {
+            bufferPromise = prefetchAudioBytes()
+              .then(function (arrayBuffer) {
+                return audioCtx.decodeAudioData(arrayBuffer.slice(0));
+              })
+              .then(function (buffer) {
+                decodedBuffer = buffer;
+                return buffer;
+              });
+          }
+
+          Promise.all([resumePromise, bufferPromise])
+            .then(function () {
+              if (mode !== "webaudio" || !isStarted || document.hidden) return;
+              if (masterGain && audioCtx) {
+                masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+              }
+              if (!isMuted) {
+                if (audioCtx.state !== "running") {
+                  isMuted = true;
+                  if (masterGain) {
+                    masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                  }
+                  if (typeof onMuteChange === "function") onMuteChange(true);
+                  return;
+                }
+                startWebAudioLoop(restart);
+              }
+            })
+            .catch(function () {
+              mode = "html";
+              bufferPromise = null;
+              if (isStarted && !document.hidden) {
+                startHtmlFallback(restart);
+              }
+            });
+        }
+
+        function ensurePlaying() {
+          if (!isStarted || isMuted || document.hidden) return;
+          if (mode === "webaudio") {
+            if (webAudioStarted) {
+              ensureWebAudioContext();
+            } else if (decodedBuffer) {
+              ensureWebAudioContext().then(function () {
+                startWebAudioLoop(false);
+              });
+            } else if (!bufferPromise) {
+              start(false);
+            }
+          } else {
+            startHtmlFallback(false);
+          }
+        }
+
+        function setMuted(muted) {
+          isMuted = Boolean(muted);
+          primaryAudio.muted = isMuted;
+          if (fallbackAltAudio) {
+            fallbackAltAudio.muted = isMuted;
+          }
+
+          if (mode === "webaudio") {
+            if (isStarted) {
+              ensureWebAudioContext().then(function () {
+                if (masterGain && audioCtx) {
+                  masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, audioCtx.currentTime, 0.02);
+                }
+                if (!isMuted && !document.hidden && !webAudioStarted && decodedBuffer) {
+                  startWebAudioLoop(false);
+                }
+              });
+            }
+          } else if (isStarted && !isMuted && !document.hidden) {
+            startHtmlFallback(false);
+          }
+
+          return isMuted;
+        }
+
+        function pauseForBackground() {
+          if (!isStarted) return;
+          if (mode === "webaudio") {
+            if (audioCtx && audioCtx.state === "running") {
+              audioCtx.suspend().catch(function () {});
+            }
+          } else {
+            if (activeHtmlAudio && !activeHtmlAudio.paused) {
+              activeHtmlAudio.pause();
+            }
+            if (standbyHtmlAudio && !standbyHtmlAudio.paused) {
+              standbyHtmlAudio.pause();
+            }
+          }
+        }
+
+        function resumeFromBackground() {
+          if (!isStarted || isMuted || document.hidden) return;
+          if (mode === "webaudio") {
+            ensureWebAudioContext().then(function () {
+              if (masterGain && audioCtx) {
+                masterGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.02);
+              }
+              if (!webAudioStarted && decodedBuffer) {
+                startWebAudioLoop(false);
+              }
+            });
+          } else {
+            if (activeHtmlAudio && activeHtmlAudio.paused) {
+              activeHtmlAudio.play().catch(function () {});
+            }
+            if (isHtmlCrossfading && standbyHtmlAudio && standbyHtmlAudio.paused) {
+              standbyHtmlAudio.play().catch(function () {});
+            }
+          }
+        }
+
+        if (canUseWebAudio) {
+          prefetchAudioBytes().catch(function () {});
+        }
+
+        return {
+          start: start,
+          ensurePlaying: ensurePlaying,
+          setMuted: setMuted,
+          pauseForBackground: pauseForBackground,
+          resumeFromBackground: resumeFromBackground
+        };
+      }
+
+      const musicPlayer = createCrossfadeMusicPlayer(bgMusic, CROSSFADE_SECONDS, function (mutedState) {
+        userMuted = mutedState;
+        updateSoundLabel();
+      });
+
+      function applyPlaybackSpeed() {
+        video.defaultPlaybackRate = PLAYBACK_SPEED;
+        video.playbackRate = PLAYBACK_SPEED;
+      }
+
+      function updateSoundLabel() {
+        btnSound.textContent = userMuted ? "🔇 Música" : "🔊 Música";
+      }
+
+      function enableHotspots(endedState) {
+        hotspots.classList.add("active");
+        if (endedState) {
+          hotspots.classList.add("ended");
+        }
+      }
+
+      function finishPresentation() {
+        if (hasEnded) return;
+        hasEnded = true;
+        loadingBadge.classList.remove("visible");
+        video.pause();
+        finalFrame.classList.add("visible");
+        enableHotspots(true);
+        btnSkip.hidden = true;
+        btnReplay.hidden = false;
+        // Música continua tocando com crossfade contínuo mesmo após terminar a apresentação
+        musicPlayer.ensurePlaying();
+      }
+
+      function startBackgroundMusic(restartIfNeeded) {
+        musicPlayer.setMuted(userMuted);
+        musicPlayer.start(restartIfNeeded);
+        updateSoundLabel();
+      }
+
+      async function startInvitation(isReplay) {
+        hasStarted = true;
+        hasEnded = false;
+        quadroNovo.classList.remove("visible");
+        manuelaTexto.classList.remove("visible");
+        finalFrame.classList.remove("visible");
+        hotspots.classList.remove("active", "ended");
+        btnReplay.hidden = true;
+        btnSkip.hidden = false;
+
+        startOverlay.classList.add("hidden");
+        topControls.classList.add("visible");
+        loadingBadge.classList.add("visible");
+
+        // Inicia a música no mesmo toque do usuário (exigência do Safari/iOS)
+        startBackgroundMusic(!isReplay);
+
+        try {
+          video.muted = true;
+          video.currentTime = 0;
+          applyPlaybackSpeed();
+          await video.play();
+          applyPlaybackSpeed();
+        } catch (err) {
+          finishPresentation();
+        }
+      }
+
+      startOverlay.addEventListener("click", function () {
+        startInvitation(false);
+      });
+
+      btnReplay.addEventListener("click", function () {
+        startInvitation(true);
+      });
+
+      btnSkip.addEventListener("click", function () {
+        finishPresentation();
+      });
+
+      btnSound.addEventListener("click", function () {
+        userMuted = !userMuted;
+        musicPlayer.setMuted(userMuted);
+        updateSoundLabel();
+      });
+
+      video.addEventListener("playing", function () {
+        loadingBadge.classList.remove("visible");
+      });
+
+      video.addEventListener("waiting", function () {
+        if (hasStarted && !hasEnded) {
+          loadingBadge.classList.add("visible");
+        }
+      });
+
+      video.addEventListener("timeupdate", function () {
+        if (video.currentTime >= PORTRAIT_APPEAR_AT) {
+          quadroNovo.classList.add("visible");
+        }
+        if (video.currentTime >= NAME_APPEAR_AT) {
+          manuelaTexto.classList.add("visible");
+        }
+        if (video.currentTime >= BUTTONS_APPEAR_AT) {
+          enableHotspots(false);
+        }
+      });
+
+      video.addEventListener("ended", finishPresentation);
+
+      // Pausa a música apenas quando o convidado sai para outra aba (ex: página da Wedy)
+      // e retoma automaticamente quando ele volta ao convite
+      document.addEventListener("visibilitychange", function () {
+        if (!hasStarted) return;
+        if (document.hidden) {
+          musicPlayer.pauseForBackground();
+        } else {
+          musicPlayer.resumeFromBackground();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+
+/*.mp4
+  Cache-Control: public, max-age=604800, immutable
+  X-Robots-Tag: noindex, nofollow
+
+/*.m4a
+  Cache-Control: public, max-age=604800, immutable
+  X-Robots-Tag: noindex, nofollow
+
+/*.jpg
+  Cache-Control: public, max-age=604800, immutable
+  X-Robots-Tag: noindex, nofollow
+
+/*.png
+  Cache-Control: public, max-age=604800, immutable
+  X-Robots-Tag: noindex, nofollow
